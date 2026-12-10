@@ -4,6 +4,7 @@ Boğaziçi Üniversitesi'nde hangi dersliklerin hangi saatte boş olduğunu gös
 
 - **Saate göre:** gün, kampüs ve saat aralığı seç, o aralıkta boş olan derslikleri gör.
 - **Dersliğe göre:** bina ve derslik seç, haftalık boş/dolu tablosunu gör; tabloyu görsel olarak kopyala ya da indir.
+- **Hocaya göre:** hocanın adını yaz ya da bölümünden seç, hangi gün hangi saatte hangi derslikte dersi olduğunu gör.
 
 Veri, [registration.boun.edu.tr](https://registration.boun.edu.tr/scripts/schdepsel.asp) ders programından alınır. Bir derslik yalnızca programda o saat için yazılıysa dolu sayılır.
 

@@ -55,18 +55,18 @@
   /* pill radios: terms (dark) and days (light) */
   .pills { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; }
   .pills label { position: relative; }
-  .pills span {
+  .pills input + span {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem;
     border-radius: 999px; font-weight: 800; font-size: .9rem; cursor: pointer;
     background: var(--surface); box-shadow: 0 2px 10px var(--shadow);
     transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), background-color .2s, color .2s;
   }
-  .pills span:hover { transform: translateY(-2px); }
+  .pills input + span:hover { transform: translateY(-2px); }
   .pills input:checked + span { background: var(--ink); color: var(--on-ink); }
   .pills input:focus-visible + span { outline: 3px solid var(--brown); outline-offset: 3px; }
   .campus { margin-top: 1.5rem; }
   .mode { justify-content: center; margin-bottom: 2rem; }
-  .time-mode, .room-mode { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .time-mode, .room-mode, .teacher-mode { border: 0; margin: 0; padding: 0; min-width: 0; }
   [hidden] { display: none !important; }
   .rooms { margin-top: 1.5rem; }
   #bld { max-width: 100%; }
@@ -172,7 +172,7 @@
   .results { background: var(--cream); padding: 4rem 1.5rem 5rem; min-height: 40vh; }
   .results > * { max-width: 68rem; margin-inline: auto; }
   h2 { margin: 0 0 2.5rem; text-align: center; font-weight: 400; color: var(--brown); letter-spacing: .3em; font-size: 1.1rem; }
-  h2 strong { display: block; font-size: 4rem; font-weight: 800; letter-spacing: 0; line-height: 1.1; color: var(--ink); }
+  h2 strong { display: block; font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; letter-spacing: 0; line-height: 1.1; color: var(--ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
   .card {
     background: var(--surface); border-radius: 1.5rem; padding: 1.25rem 1.5rem 1.5rem; box-shadow: var(--card-shadow);
@@ -193,19 +193,52 @@
   }
   li:hover { transform: translateY(-2px) rotate(-2deg); }
   .none { text-align: center; color: var(--brown); font-weight: 700; }
+  .teacher-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+  .teacher-row .field { flex: 1 1 16rem; }
+  #dept { width: 100%; margin-top: 1rem; }
+  #deptTeachers { margin-top: 1rem; }
+  #teacher {
+    font: inherit; font-weight: 800; min-height: 48px; border-radius: 999px; border: 0;
+    padding: 0 1.25rem; background: var(--chip); color: var(--ink);
+  }
+  .lessons li { width: 100%; border-radius: .7rem; padding: .4rem .8rem; }
+  .lessons li:hover { transform: none; }
+  .lessons li small { color: var(--muted); }
+  .picks { grid-column: 1 / -1; } /* one card alone would sit in a single narrow grid column */
+  /* equal columns read like a list, not a pile of different-width pills */
+  .picks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .4rem; }
+  .picks li { padding: 0; border-radius: .6rem; }
+  .picks li:hover { transform: none; background: var(--ink); color: var(--on-ink); }
+  .picks button { font: inherit; width: 100%; text-align: left; padding: .5rem .8rem; border: 0; background: none; color: inherit; cursor: pointer; }
+  h2 strong.name { font-size: clamp(1.4rem, 5vw, 2.2rem); }
+  .sm { display: none; }
 
   @media (max-width: 40rem) {
     .hero { margin: .5rem 1rem 3rem; padding: 2rem 1.25rem 4rem; border-radius: 1.5rem; }
     h1 { font-size: 1.5rem; letter-spacing: .25em; text-indent: .25em; }
+    h2 { font-size: .85rem; letter-spacing: .12em; text-wrap: balance; }
     .results { padding-inline: .5rem; }
     .results > .week-card { padding: .5rem; border-radius: 1rem; }
     .week { border-spacing: 3px; font-size: .75rem; }
     .week thead tr > :first-child { width: 2.25rem; }
     .week thead th { font-size: .7rem; }
-    .week .long { display: none; }
-    .week .short { display: inline; }
+    .week .long, .lg { display: none; }
+    .week .short, .sm { display: inline; }
     /* table cells ignore aspect-ratio, so the colored square is a block inside the cell */
     .week td i { height: auto; aspect-ratio: 1; border-radius: .3rem; }
+    /* Controls in equal columns, so rows line up instead of wrapping at random widths. */
+    .hero .pills { display: grid; gap: .4rem; }
+    .hero .pills label { display: flex; } /* a wrapped long name makes its whole row taller, not just its own pill */
+    .hero .pills input + span { width: 100%; justify-content: center; text-align: center; padding: .2rem .3rem; }
+    .mode, .campus { grid-template-columns: repeat(3, 1fr); }
+    .days { grid-template-columns: repeat(6, 1fr); }
+    .rooms { grid-template-columns: repeat(3, 1fr); }
+    .rooms input + span { font-size: .8rem; border-radius: 1rem; } /* long names wrap; a full pill turns oval */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .row select { width: 100%; }
+    .row button, .teacher-row button { grid-column: 1 / -1; width: 100%; margin-left: 0; }
+    .teacher-row .field { flex-basis: 100%; }
+    .picks button { padding: .35rem .7rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -270,8 +303,9 @@
     <h1>BOŞ DERSLİKLER</h1>
     <fieldset class="pills mode">
       <legend class="visually-hidden">Arama türü</legend>
-      <label><input class="visually-hidden" type="radio" name="mode" value="time" checked><span>Saate göre</span></label>
-      <label><input class="visually-hidden" type="radio" name="mode" value="room"><span>Dersliğe göre</span></label>
+      <label><input class="visually-hidden" type="radio" name="mode" value="time" checked><span><span class="lg">Saate göre</span><span class="sm">Saat</span></span></label>
+      <label><input class="visually-hidden" type="radio" name="mode" value="room"><span><span class="lg">Dersliğe göre</span><span class="sm">Derslik</span></span></label>
+      <label><input class="visually-hidden" type="radio" name="mode" value="teacher"><span><span class="lg">Hocaya göre</span><span class="sm">Hoca</span></span></label>
     </fieldset>
     <fieldset class="room-mode" hidden disabled>
       <div class="field">
@@ -282,8 +316,25 @@
         <legend class="legend">DERSLİK</legend>
       </fieldset>
     </fieldset>
+    <!-- Before the time block so its button is the form's default: Enter in the name field submits. -->
+    <fieldset class="teacher-mode" hidden disabled>
+      <div class="teacher-row">
+        <div class="field">
+          <label class="legend" for="teacher">HOCA</label>
+          <input id="teacher" name="teacher" list="teachers" placeholder="Ad veya soyad yaz" autocomplete="off" spellcheck="false">
+          <datalist id="teachers"></datalist>
+        </div>
+        <button type="submit">Dersleri göster</button>
+      </div>
+      <!-- Browsing by department, for when the name is only half remembered. No name attributes: stays out of the URL. -->
+      <div class="field">
+        <label class="visually-hidden" for="dept">Bölüm</label>
+        <select id="dept"></select>
+      </div>
+      <div class="picks" id="deptTeachers"><ul></ul></div>
+    </fieldset>
     <fieldset class="time-mode">
-    <fieldset class="pills">
+    <fieldset class="pills days">
       <legend class="legend">GÜN</legend>
       <label><input class="visually-hidden" type="radio" name="day" value="M" checked><span>Pzt</span></label>
       <label><input class="visually-hidden" type="radio" name="day" value="T"><span>Sal</span></label>
@@ -376,7 +427,7 @@ const pad = n => String(n).padStart(2, '0');
 const form = document.querySelector('form');
 const { from, to } = form.elements;
 // Only hours that some class uses in some term; an hour every room is free in tells nothing (22:00 today).
-const USED = new Set(Object.values(DATA).flatMap(t => Object.values(t).flat()).map(k => +k.match(/\d+$/)[0]));
+const USED = new Set(Object.values(DATA).flatMap(t => Object.values(t.rooms).flat()).map(k => +k.match(/\d+$/)[0]));
 const SLOTS = Array.from({ length: 14 }, (_, i) => i + 1).filter(s => USED.has(s));
 for (const s of SLOTS) {
   from.add(new Option(`${pad(8 + s)}:00`, s));
@@ -406,7 +457,8 @@ if (params.has('campus')) {
   const chosen = params.getAll('campus');
   for (const c of form.elements.campus) c.checked = chosen.includes(c.value);
 }
-if (params.get('mode') === 'room') form.elements.mode.value = 'room';
+if (['room', 'teacher'].includes(params.get('mode'))) form.elements.mode.value = params.get('mode');
+form.elements.teacher.value = params.get('teacher') ?? '';
 
 // Rooms in a listed building under another code (VYKM: told by a user; Ayhan Şahenk Salonu is in GKM;
 // Konfüçyüs Enstitüsü is in Kare Blok)
@@ -437,18 +489,70 @@ const card = (title, items, sub) => {
 
 function render() {
   const term = form.elements.term.value, mode = form.elements.mode.value;
-  const busy = DATA[term];
-  document.querySelector('h1').textContent = mode === 'room' ? 'BOŞ SAATLER' : 'BOŞ DERSLİKLER';
-  // The inactive block is hidden and disabled, so its fields stay out of the URL.
-  for (const [sel, on] of [['.time-mode', mode !== 'room'], ['.room-mode', mode === 'room']])
-    Object.assign(document.querySelector(sel), { hidden: !on, disabled: !on });
+  const busy = DATA[term].rooms;
+  document.querySelector('h1').textContent = { time: 'BOŞ DERSLİKLER', room: 'BOŞ SAATLER', teacher: 'HOCA PROGRAMI' }[mode];
+  // The inactive blocks are hidden and disabled, so their fields stay out of the URL.
+  for (const m of ['time', 'room', 'teacher'])
+    Object.assign(document.querySelector(`.${m}-mode`), { hidden: m !== mode, disabled: m !== mode });
   const out = document.getElementById('out');
   out.replaceChildren();
   if (!Object.keys(busy).length) {
     out.append(el('p', `${term} için derslik ve ders saatleri henüz yayımlanmadı.`, 'none'));
     return;
   }
-  (mode === 'room' ? renderRoom : renderTime)(out, busy);
+  if (mode === 'teacher') renderTeacher(out, DATA[term].teach);
+  else (mode === 'room' ? renderRoom : renderTime)(out, busy);
+}
+
+// Case- and accent-insensitive, so "ozgur" finds ÖZGÜR.
+const fold = s => s.toLocaleUpperCase('tr').replace(/[ÇĞİÖŞÜ]/g, c => 'CGIOSU'['ÇĞİÖŞÜ'.indexOf(c)]);
+
+function renderTeacher(out, teach) {
+  const input = form.elements.teacher, typed = fold(input.value.trim());
+  if (!typed) return;
+  const names = Object.keys(teach);
+  const exact = names.find(n => fold(n) === typed);
+  const hits = exact ? [exact] : names.filter(n => fold(n).includes(typed)).sort(collator.compare); // Turkish order: EMİN before EMRE
+  if (!hits.length) {
+    out.append(el('p', `“${input.value.trim()}” adında hoca bulunamadı.`, 'none'));
+    return;
+  }
+  if (hits.length > 1) {
+    const h2 = el('h2', 'HOCA BULUNDU');
+    h2.prepend(el('strong', hits.length));
+    const picks = card('Eşleşenler', hits.map(n => {
+      const b = Object.assign(el('button', n), { type: 'button' });
+      b.addEventListener('click', () => { input.value = n; form.requestSubmit(); });
+      const li = el('li');
+      li.append(b);
+      return li;
+    }));
+    picks.classList.add('picks');
+    showCards(out, h2, [picks]);
+    return;
+  }
+  const name = hits[0];
+  input.value = name;
+  const h2 = el('h2', 'HAFTALIK DERSLER');
+  h2.prepend(el('strong', name, 'name'));
+  // Back-to-back hours of the same course in the same room become one line: 09:00–10:50.
+  const cards = Object.entries(DAYS).flatMap(([d, dayName]) => {
+    const runs = [];
+    for (const [, s, room, course] of teach[name].filter(m => m[0] === d).sort((x, y) => x[1] - y[1] || collator.compare(x[3], y[3]))) {
+      const last = runs.find(r => r.end === s - 1 && r.room === room && r.course === course);
+      if (last) last.end = s; else runs.push({ start: s, end: s, room, course });
+    }
+    if (!runs.length) return [];
+    const c = card(dayName, runs.map(r => {
+      const li = el('li');
+      li.append(el('strong', `${pad(8 + r.start)}:00–${pad(8 + r.end)}:50`), ` ${r.course} `, el('small', `· ${r.room || 'derslik belirtilmemiş'}`));
+      return li;
+    }));
+    c.classList.add('lessons');
+    return [c];
+  });
+  if (!cards.length) out.append(el('p', `${name} için bu dönem ders saati yok.`, 'none'));
+  else showCards(out, h2, cards);
 }
 
 function renderTime(out, busy) {
@@ -613,7 +717,7 @@ async function weekPng(room, busyList) {
 
 // Building menu (grouped by campus) and the room buttons of the chosen building, for the current term.
 const bldSelect = document.getElementById('bld'), roomPills = document.getElementById('roomPills');
-const termRooms = () => Map.groupBy(Object.keys(DATA[form.elements.term.value]).sort(collator.compare), building);
+const termRooms = () => Map.groupBy(Object.keys(DATA[form.elements.term.value].rooms).sort(collator.compare), building);
 function fillRoomPills(pick) {
   roomPills.querySelectorAll('label').forEach(l => l.remove());
   for (const r of termRooms().get(bldSelect.value) ?? []) {
@@ -638,7 +742,39 @@ function fillBuildings(pick) {
 }
 let lastRoom = params.get('room'); // kept across terms, so a term without that room doesn't forget it
 fillBuildings(lastRoom);
+const fillTeachers = () => document.getElementById('teachers').replaceChildren(
+  ...Object.keys(DATA[form.elements.term.value].teach).sort(collator.compare).map(n => new Option('', n)));
+// Department menu: instructors as listed on each department's schedule page.
+const deptSelect = document.getElementById('dept'), deptList = document.querySelector('#deptTeachers ul');
+function fillDepts() {
+  deptSelect.replaceChildren(new Option('ya da bölümden seç', ''),
+    ...Object.keys(DATA[form.elements.term.value].depts).sort(collator.compare).map(d => new Option(d, d)));
+  deptList.replaceChildren();
+}
+deptSelect.addEventListener('change', () => {
+  deptList.replaceChildren(...(DATA[form.elements.term.value].depts[deptSelect.value] ?? []).toSorted(collator.compare).map(n => {
+    const b = Object.assign(el('button', n), { type: 'button' });
+    b.addEventListener('click', () => {
+      form.elements.teacher.value = n;
+      deptSelect.value = ''; // done browsing: fold the list away so the schedule isn't pushed down
+      deptList.replaceChildren();
+      form.requestSubmit();
+    });
+    const li = el('li');
+    li.append(b);
+    return li;
+  }));
+});
+fillTeachers();
+fillDepts();
 render();
+// Picking a name from the suggestions shows that instructor right away.
+form.elements.teacher.addEventListener('change', () => form.requestSubmit());
+// Typing a name means the department list isn't needed any more.
+form.elements.teacher.addEventListener('input', () => {
+  deptSelect.value = '';
+  deptList.replaceChildren();
+});
 // Searches render in place; the URL is updated so the search can be shared or bookmarked.
 form.addEventListener('submit', e => {
   e.preventDefault();
@@ -650,6 +786,8 @@ for (const r of form.elements.mode) r.addEventListener('change', render);
 // Term pills act as buttons: switching term shows it right away.
 for (const r of form.elements.term) r.addEventListener('change', () => {
   fillBuildings(lastRoom);
+  fillTeachers();
+  fillDepts();
   form.requestSubmit();
 });
 // Picking a building lists its rooms; picking a room shows its free hours right away.
