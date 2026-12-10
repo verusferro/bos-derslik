@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boş Derslikler · Boğaziçi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Noto+Sans:wght@400;700;800&display=swap">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#333, #ececec);
+    --on-ink: light-dark(#fff, #1b1a19);
+    --muted: light-dark(#999, #8f8b87);
+    --brown: light-dark(#8a7563, #cdb6a0);
+    --paper: light-dark(#f9f9f9, #161514);
+    --cream: light-dark(#fdf6ec, #1f1b17);
+    --surface: light-dark(#fff, #252321);
+    --chip: light-dark(#f4f4f4, #34312e);
+    --deco: light-dark(#bbb, #57534f);
+    --shadow: light-dark(rgb(0 0 0 / .06), rgb(0 0 0 / .45));
+    --free: light-dark(#8fd18a, #3f8a47);
+    --card-shadow: 0 10px 40px var(--shadow);
+    font-family: 'Noto Sans', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow-x: clip; }
+  :focus-visible { outline: 3px solid var(--brown); outline-offset: 3px; }
+  .visually-hidden {
+    position: absolute; clip-path: inset(50%); overflow: hidden;
+    width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap;
+  }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    max-width: 68rem; margin: 0 auto; padding: 1rem 1.5rem;
+  }
+  .right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .theme {
+    width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center;
+    background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px var(--shadow);
+    transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .theme:hover { transform: rotate(20deg) scale(1.08); }
+  .theme svg { width: 22px; height: 22px; }
+  .theme .moon, :root.dark .theme .sun { display: none; }
+  :root.dark .theme .moon { display: block; }
+  .logo { font: 600 2.4rem/1 Caveat, cursive; margin: 0; letter-spacing: .02em; }
+  .logo::after { content: '.'; color: var(--brown); }
+
+  /* pill radios: terms (dark) and days (light) */
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; }
+  .pills label { position: relative; }
+  .pills span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem;
+    border-radius: 999px; font-weight: 800; font-size: .9rem; cursor: pointer;
+    background: var(--surface); box-shadow: 0 2px 10px var(--shadow);
+    transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), background-color .2s, color .2s;
+  }
+  .pills span:hover { transform: translateY(-2px); }
+  .pills input:checked + span { background: var(--ink); color: var(--on-ink); }
+  .pills input:focus-visible + span { outline: 3px solid var(--brown); outline-offset: 3px; }
+  .campus { margin-top: 1.5rem; }
+  .mode { justify-content: center; margin-bottom: 2rem; }
+  .time-mode, .room-mode { border: 0; margin: 0; padding: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  .rooms { margin-top: 1.5rem; }
+  #bld { max-width: 100%; }
+  .results > .week-card { /* beats the generic .results > * width */
+    max-width: 68rem; margin-inline: auto; padding: 1.5rem;
+    background: var(--surface); border-radius: 1.5rem; box-shadow: var(--card-shadow);
+    animation: pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+  .week { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 8px; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+  .week thead tr > :first-child { width: 7.5rem; }
+  /* labels never make a row taller than its cells, so row and column gaps stay equal */
+  .week th { font-weight: 800; color: var(--muted); padding: 0; line-height: 1; white-space: nowrap; }
+  .week thead th { font-size: .9rem; padding-bottom: .25rem; }
+  .week tbody th { text-align: left; }
+  .week td { padding: 0; }
+  .week td i { display: block; height: 3.5rem; border-radius: .6rem; background: var(--chip); }
+  .week td.free i { background: var(--free); }
+  .week .short { display: none; }
+  .key-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .5rem .5rem 0; }
+  .actions > button {
+    display: inline-flex; align-items: center; gap: .35rem;
+    min-height: 34px; padding: 0 .9rem; font-size: .8rem; font-weight: 800;
+    background: var(--chip); color: var(--ink);
+    transition: background-color .2s, color .2s;
+  }
+  .actions > button:hover, .actions > button:has(+ .menu:popover-open) { background: var(--ink); color: var(--on-ink); }
+  .actions svg { width: 14px; height: 14px; flex: none; transition: rotate .3s cubic-bezier(.34, 1.56, .64, 1); }
+  .actions > button:has(+ .menu:popover-open) svg { rotate: 180deg; }
+  .menu { min-width: 9rem; border: 0; padding: .3rem; border-radius: .9rem; background: var(--surface); color: var(--ink); box-shadow: 0 8px 30px var(--shadow), 0 0 0 1px var(--deco); }
+  .menu button {
+    display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 36px; padding: 0 .9rem; border-radius: .6rem;
+    text-align: left; font-size: .85rem; font-weight: 700; background: none; color: inherit;
+  }
+  .menu svg { width: 16px; height: 16px; }
+  .menu button:hover { background: var(--chip); }
+  /* Under the button where anchor positioning exists; elsewhere the popover shows centered. */
+  @supports (anchor-name: --a) {
+    .menu { inset: auto; margin: .35rem 0 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; }
+  }
+  .key { display: flex; gap: 1rem; margin: 0 0 0 auto; font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .key span { display: inline-flex; align-items: center; gap: .4rem; }
+  .key i { width: .9rem; height: .9rem; border-radius: .25rem; background: var(--chip); }
+  .key .free i { background: var(--free); }
+  .key .busy i { box-shadow: inset 0 0 0 1px var(--deco); } /* the pale swatch alone vanishes on the white card */
+
+  .hero {
+    position: relative; max-width: 46rem; margin: 1rem auto 4rem; padding: 3rem 2.5rem 4.5rem;
+    background: var(--surface); border-radius: 2rem; box-shadow: var(--card-shadow);
+  }
+  h1 {
+    margin: 0 0 2rem; text-align: center; font-weight: 400; color: var(--brown);
+    font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .45em; text-indent: .45em;
+  }
+  .legend { display: block; font-weight: 800; font-size: .8rem; letter-spacing: .2em; color: var(--muted); margin-bottom: .5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 1.5rem; }
+  .field { display: flex; flex-direction: column; }
+  select, button {
+    font: inherit; font-weight: 800; min-height: 48px; border-radius: 999px; border: 0; cursor: pointer;
+  }
+  select {
+    appearance: none; padding: 0 2.75rem 0 1.25rem; color: var(--ink);
+    background: var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 12px 8px;
+  }
+  :root.dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ececec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  button[type=submit] {
+    padding: 0 1.75rem; background: var(--ink); color: var(--on-ink); margin-left: auto;
+    transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  button[type=submit]:hover { transform: scale(1.05); }
+  .cat { position: absolute; right: 2rem; bottom: 0; width: 110px; color: var(--ink); }
+  .cat .body { fill: var(--surface); }
+  .cat .eye { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+
+  /* floating side tiles, decoration only */
+  .tiles { position: fixed; inset: 5rem 0 0; pointer-events: none; z-index: -1; display: none; }
+  @media (min-width: 1200px) { .tiles { display: block; } }
+  .tile {
+    position: absolute; width: 110px; height: 110px; border-radius: 1.5rem; background: var(--surface);
+    box-shadow: var(--card-shadow); display: grid; place-items: center; opacity: .55;
+  }
+  .tile i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--deco); }
+  .dots { display: flex; gap: 8px; }
+  .dots i { animation: hop 1.2s infinite ease-in-out; }
+  .dots i:nth-child(2) { animation-delay: .15s; }
+  .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-12px); } }
+  .clock { width: 56px; height: 56px; border: 5px solid var(--deco); border-radius: 50%; position: relative; }
+  .clock::before, .clock::after {
+    content: ''; position: absolute; left: 50%; bottom: 50%; width: 5px; margin-left: -2.5px;
+    background: var(--deco); border-radius: 3px; transform-origin: bottom;
+  }
+  .clock::before { height: 18px; animation: spin 6s linear infinite; }
+  .clock::after { height: 12px; animation: spin 72s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .square { width: 44px; height: 44px; border-radius: 10px; background: var(--deco); animation: roll 2.4s infinite cubic-bezier(.65, 0, .35, 1); }
+  @keyframes roll { 50% { transform: rotate(.25turn) scale(.8); border-radius: 50%; } 100% { transform: rotate(.5turn); } }
+  .word { font-weight: 800; color: var(--deco); letter-spacing: .2em; animation: fade 2s infinite alternate; }
+  @keyframes fade { to { opacity: .2; } }
+
+  .results { background: var(--cream); padding: 4rem 1.5rem 5rem; min-height: 40vh; }
+  .results > * { max-width: 68rem; margin-inline: auto; }
+  h2 { margin: 0 0 2.5rem; text-align: center; font-weight: 400; color: var(--brown); letter-spacing: .3em; font-size: 1.1rem; }
+  h2 strong { display: block; font-size: 4rem; font-weight: 800; letter-spacing: 0; line-height: 1.1; color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
+  .card {
+    background: var(--surface); border-radius: 1.5rem; padding: 1.25rem 1.5rem 1.5rem; box-shadow: var(--card-shadow);
+    --stagger: .04s;
+    animation: pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+    animation-delay: calc(var(--sibling-index, 1) * var(--stagger));
+  }
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .card { animation-delay: calc(sibling-index() * var(--stagger)); }
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+  h3 { margin: 0 0 .75rem; font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+  h3 small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); margin-top: .25rem; }
+  ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  li {
+    background: var(--chip); border-radius: 999px; padding: .2rem .8rem; font-weight: 700; font-size: .9rem;
+    font-variant-numeric: tabular-nums; transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  li:hover { transform: translateY(-2px) rotate(-2deg); }
+  .none { text-align: center; color: var(--brown); font-weight: 700; }
+
+  @media (max-width: 40rem) {
+    .hero { margin: .5rem 1rem 3rem; padding: 2rem 1.25rem 4rem; border-radius: 1.5rem; }
+    h1 { font-size: 1.5rem; letter-spacing: .25em; text-indent: .25em; }
+    .results { padding-inline: .5rem; }
+    .results > .week-card { padding: .5rem; border-radius: 1rem; }
+    .week { border-spacing: 3px; font-size: .75rem; }
+    .week thead tr > :first-child { width: 2.25rem; }
+    .week thead th { font-size: .7rem; }
+    .week .long { display: none; }
+    .week .short { display: inline; }
+    /* table cells ignore aspect-ratio, so the colored square is a block inside the cell */
+    .week td i { height: auto; aspect-ratio: 1; border-radius: .3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+<script>
+  // Saved theme choice overrides the system setting; applied before first paint.
+  const saved = localStorage.getItem('theme');
+  const setTheme = t => {
+    document.documentElement.style.colorScheme = t;
+    document.documentElement.classList.toggle('dark', t === 'dark');
+  };
+  if (saved) setTheme(saved);
+  else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+
+  // Dark Reader would re-darken our own colors. When it shows up (it marks the page with
+  // meta[name=darkreader]), switch to our dark theme and lock it out; it removes itself on that meta.
+  const isDarkReader = () => document.querySelector('meta[name="darkreader"]');
+  const lockDarkReader = () => {
+    drWatch.disconnect();
+    if (!saved) setTheme('dark');
+    document.head.append(Object.assign(document.createElement('meta'), { name: 'darkreader-lock' }));
+  };
+  const drWatch = new MutationObserver(() => isDarkReader() && lockDarkReader());
+  if (isDarkReader()) lockDarkReader();
+  else {
+    drWatch.observe(document.documentElement, { childList: true, subtree: true });
+    addEventListener('load', () => setTimeout(() => drWatch.disconnect(), 2000));
+  }
+</script>
+</head>
+<body>
+<div class="tiles" aria-hidden="true">
+  <div class="tile" style="left:2%;top:0"><div class="dots"><i></i><i></i><i></i></div></div>
+  <div class="tile" style="left:9%;top:150px"><div class="clock"></div></div>
+  <div class="tile" style="left:1%;top:300px;width:200px"><span class="word">BOŞ</span></div>
+  <div class="tile" style="left:8%;top:450px"><div class="square"></div></div>
+  <div class="tile" style="right:2%;top:40px"><div class="square"></div></div>
+  <div class="tile" style="right:9%;top:190px;width:200px"><span class="word">MÜSAİT</span></div>
+  <div class="tile" style="right:1%;top:340px"><div class="clock"></div></div>
+  <div class="tile" style="right:8%;top:490px"><div class="dots"><i></i><i></i><i></i></div></div>
+</div>
+
+<search>
+<form method="get">
+  <header>
+    <p class="logo">boş derslik</p>
+    <div class="right">
+      <fieldset class="pills">
+        <legend class="visually-hidden">Dönem</legend>
+        __TERMS__
+      </fieldset>
+      <button type="button" class="theme" aria-label="Koyu tema" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>BOŞ DERSLİKLER</h1>
+    <fieldset class="pills mode">
+      <legend class="visually-hidden">Arama türü</legend>
+      <label><input class="visually-hidden" type="radio" name="mode" value="time" checked><span>Saate göre</span></label>
+      <label><input class="visually-hidden" type="radio" name="mode" value="room"><span>Dersliğe göre</span></label>
+    </fieldset>
+    <fieldset class="room-mode" hidden disabled>
+      <div class="field">
+        <label class="legend" for="bld">BİNA</label>
+        <select id="bld"></select>
+      </div>
+      <fieldset class="pills rooms" id="roomPills">
+        <legend class="legend">DERSLİK</legend>
+      </fieldset>
+    </fieldset>
+    <fieldset class="time-mode">
+    <fieldset class="pills">
+      <legend class="legend">GÜN</legend>
+      <label><input class="visually-hidden" type="radio" name="day" value="M" checked><span>Pzt</span></label>
+      <label><input class="visually-hidden" type="radio" name="day" value="T"><span>Sal</span></label>
+      <label><input class="visually-hidden" type="radio" name="day" value="W"><span>Çar</span></label>
+      <label><input class="visually-hidden" type="radio" name="day" value="Th"><span>Per</span></label>
+      <label><input class="visually-hidden" type="radio" name="day" value="F"><span>Cum</span></label>
+      <label><input class="visually-hidden" type="radio" name="day" value="St"><span>Cmt</span></label>
+    </fieldset>
+    <fieldset class="pills campus">
+      <legend class="legend">KAMPÜS</legend>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Güney" checked><span>Güney</span></label>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Kuzey" checked><span>Kuzey</span></label>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Hisar" checked><span>Hisar</span></label>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Uçaksavar" checked><span>Uçaksavar</span></label>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Kandilli" checked><span>Kandilli</span></label>
+      <label><input class="visually-hidden" type="checkbox" name="campus" value="Diğer" checked><span>Diğer</span></label>
+    </fieldset>
+    <div class="row">
+      <div class="field">
+        <label class="legend" for="from">BAŞLANGIÇ</label>
+        <select id="from" name="from"></select>
+      </div>
+      <div class="field">
+        <label class="legend" for="to">BİTİŞ</label>
+        <select id="to" name="to"></select>
+      </div>
+      <button type="submit">Boş derslikleri göster</button>
+    </div>
+    </fieldset>
+    <svg class="cat" viewBox="0 0 120 70" aria-hidden="true">
+      <path class="body" d="M8 70 C8 40 14 22 24 10 L36 24 C48 18 72 18 84 24 L96 10 C106 22 112 40 112 70"
+            stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse class="eye" cx="44" cy="44" rx="4" ry="5" fill="currentColor"/>
+      <ellipse class="eye" cx="76" cy="44" rx="4" ry="5" fill="currentColor"/>
+      <path d="M52 54 q4 5 8 0 q4 5 8 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </section>
+</form>
+</search>
+
+<section class="results" aria-live="polite" id="out"></section>
+
+<script>
+const DATA = __DATA__; // term -> room -> ["M3", "Th12", ...] busy day+slot pairs
+const DAYS = { M: 'Pazartesi', T: 'Salı', W: 'Çarşamba', Th: 'Perşembe', F: 'Cuma', St: 'Cumartesi' };
+const OTHER = 'Diğer'; // building group and campus for rooms not on the list
+// From https://bogazici.edu.tr/tr/pages/derslik-kisaltmalari-ve-acilimlari/127
+const BUILDINGS = {
+  HH: ['Hamlin Hall (Eski Erkek Yurdu Binası)', 'Güney'],
+  'İB': ['Washburn Hall (İktisadi ve İdari Bilimler Fakültesi)', 'Güney'],
+  JF: ['John Freely Binası', 'Güney'],
+  NB: ['Natuk Birkan Binası', 'Güney'],
+  SH: ['Sloane Hall (Sosyoloji ve Psikoloji Bölümleri)', 'Güney'],
+  M: ['Perkins Hall (Mühendislik Fakültesi)', 'Güney'],
+  TB: ['Anderson Hall (Fen-Edebiyat Fakültesi)', 'Güney'],
+  'BİM': ['Bilgi İşlem Şube Müdürlüğü', 'Güney'],
+  VB: ['Veri Bilimi ve Yapay Zeka Enstitüsü', 'Güney'],
+  KYD: ['YADYOK II', 'Kuzey'],
+  EF: ['Eğitim Fakültesi', 'Kuzey'],
+  BM: ['Bilgisayar Mühendisliği Binası', 'Kuzey'],
+  ET: ['ETA-B Blok', 'Kuzey'],
+  KB: ['Fen ve Mühendislik Binası (Kare Blok)', 'Kuzey'],
+  KP: ['Kuzey Park Binası', 'Kuzey'],
+  NH: ['Yeni Bina', 'Kuzey'],
+  YYD: ['YADYOK I', 'Kuzey'],
+  HA: ['A Blok', 'Hisar'],
+  HB: ['B Blok', 'Hisar'],
+  HC: ['C Blok', 'Hisar'],
+  HD: ['D Blok', 'Hisar'],
+  HE: ['E Blok', 'Hisar'],
+  GKM: ['Garanti Kültür Merkezi', 'Uçaksavar'],
+  BME: ['Biyomedikal Mühendisliği Enstitüsü', 'Kandilli'],
+  SA: ['YADYOK', 'Kilyos'],
+};
+// Rooms whose code alone is cryptic
+const ROOM_NAMES = {
+  ALH: 'Albert Long Hall',
+  'ATA SEM': 'Atatürk Enstitüsü',
+  'BEDİ ZİVER SEM': 'Kimya',
+  'KONF.ENST': 'Konfüçyüs Enstitüsü',
+};
+// Campus of OTHER rooms by first word (Güney list: personel oryantasyon rehberi 2026; Bedi Ziver: Chemistry
+// is on Kuzey; KGYM: told by a user). The rest count as campus OTHER.
+const OTHER_CAMPUS = {
+  ALH: 'Güney', 'GÜNEY': 'Güney', 'HİSAR': 'Hisar', 'UÇAKSAVAR': 'Uçaksavar',
+  ATA: 'Güney', 'MİTHAT': 'Güney', 'HÜLYA': 'Güney', SOC: 'Güney', KGYM: 'Güney', 'BEDİ': 'Kuzey',
+};
+
+const pad = n => String(n).padStart(2, '0');
+const form = document.querySelector('form');
+const { from, to } = form.elements;
+// Only hours that some class uses in some term; an hour every room is free in tells nothing (22:00 today).
+const USED = new Set(Object.values(DATA).flatMap(t => Object.values(t).flat()).map(k => +k.match(/\d+$/)[0]));
+const SLOTS = Array.from({ length: 14 }, (_, i) => i + 1).filter(s => USED.has(s));
+for (const s of SLOTS) {
+  from.add(new Option(`${pad(8 + s)}:00`, s));
+  to.add(new Option(`${pad(8 + s)}:50`, s));
+}
+
+// Defaults: URL params if present, else the current Istanbul day and hour.
+const params = new URLSearchParams(location.search);
+const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: 'numeric', hourCycle: 'h23' })
+  .formatToParts().map(p => [p.type, p.value]));
+const today = { Mon: 'M', Tue: 'T', Wed: 'W', Thu: 'Th', Fri: 'F', Sat: 'St' }[now.weekday] ?? 'M';
+const nowSlot = Math.min(SLOTS.at(-1), Math.max(SLOTS[0], +now.hour - 8));
+if (DATA[params.get('term')]) form.elements.term.value = params.get('term');
+form.elements.day.value = DAYS[params.get('day')] ? params.get('day') : today;
+from.value = params.get('from') ?? nowSlot;
+if (!from.value) from.value = SLOTS.at(-1); // old link pointing at a dropped hour
+to.value = params.get('to') ?? from.value;
+if (!to.value) to.value = SLOTS.at(-1);
+// "Until" can't be before "From": earlier end times are disabled, and moving "From" past "Until" drags it along.
+const syncUntil = () => {
+  for (const o of to.options) o.disabled = +o.value < +from.value;
+  if (+to.value < +from.value) to.value = from.value;
+};
+from.addEventListener('change', syncUntil);
+syncUntil();
+if (params.has('campus')) {
+  const chosen = params.getAll('campus');
+  for (const c of form.elements.campus) c.checked = chosen.includes(c.value);
+}
+if (params.get('mode') === 'room') form.elements.mode.value = 'room';
+
+// Rooms in a listed building under another code (VYKM: told by a user; Ayhan Şahenk Salonu is in GKM;
+// Konfüçyüs Enstitüsü is in Kare Blok)
+const ALIASES = { VYKM: 'M', AYHAN: 'GKM', 'KONF.ENST': 'KB' };
+const code = r => (c => ALIASES[c] ?? c)(r.split(/[ \d]/)[0]);
+const building = r => code(r) in BUILDINGS ? code(r) : OTHER;
+const campusOf = r => BUILDINGS[code(r)]?.[1] ?? OTHER_CAMPUS[code(r)] ?? OTHER;
+const collator = new Intl.Collator('tr', { numeric: true });
+const el = (tag, text, cls) => Object.assign(document.createElement(tag), text == null ? {} : { textContent: text }, cls ? { className: cls } : {});
+
+// Cards pop in one after another; browsers without sibling-index() get the index from here.
+function showCards(out, h2, cards) {
+  const grid = el('div', null, 'grid');
+  grid.append(...cards);
+  if (!CSS.supports('animation-delay: calc(sibling-index() * 0.1s)'))
+    cards.forEach((c, i) => c.style.setProperty('--sibling-index', i + 1));
+  out.append(h2, grid);
+}
+const card = (title, items, sub) => {
+  const h3 = el('h3', title);
+  if (sub) h3.append(el('small', sub));
+  const ul = el('ul');
+  ul.append(...items);
+  const c = el('article', null, 'card');
+  c.append(h3, ul);
+  return c;
+};
+
+function render() {
+  const term = form.elements.term.value, mode = form.elements.mode.value;
+  const busy = DATA[term];
+  document.querySelector('h1').textContent = mode === 'room' ? 'BOŞ SAATLER' : 'BOŞ DERSLİKLER';
+  // The inactive block is hidden and disabled, so its fields stay out of the URL.
+  for (const [sel, on] of [['.time-mode', mode !== 'room'], ['.room-mode', mode === 'room']])
+    Object.assign(document.querySelector(sel), { hidden: !on, disabled: !on });
+  const out = document.getElementById('out');
+  out.replaceChildren();
+  if (!Object.keys(busy).length) {
+    out.append(el('p', `${term} için derslik ve ders saatleri henüz yayımlanmadı.`, 'none'));
+    return;
+  }
+  (mode === 'room' ? renderRoom : renderTime)(out, busy);
+}
+
+function renderTime(out, busy) {
+  const d = form.elements.day.value, a = +from.value, b = +to.value;
+  const range = Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const campuses = new Set([...form.elements.campus].filter(c => c.checked).map(c => c.value));
+  const rooms = Object.keys(busy).sort(collator.compare)
+    .filter(r => campuses.has(campusOf(r)) && range.every(s => !busy[r].includes(d + s)));
+  const h2 = el('h2', `BOŞ DERSLİK · ${DAYS[d].toLocaleUpperCase('tr')} ${pad(8 + a)}:00–${pad(8 + b)}:50`);
+  h2.prepend(el('strong', rooms.length));
+  const groups = [...Map.groupBy(rooms, building)].sort(([x], [y]) => (x === OTHER) - (y === OTHER) || collator.compare(x, y));
+  showCards(out, h2, groups.map(([bld, list]) => card(bld,
+    list.map(r => el('li', ROOM_NAMES[r] ? `${r} · ${ROOM_NAMES[r]}` : r)),
+    bld === OTHER ? null : `${BUILDINGS[bld][0]} · ${BUILDINGS[bld][1]} Kampüs`)));
+}
+
+function renderRoom(out, busy) {
+  const room = form.querySelector('input[name="room"]:checked')?.value;
+  if (!room) return;
+  const h2 = el('h2', 'HAFTALIK PROGRAM');
+  h2.prepend(el('strong', ROOM_NAMES[room] ? `${room} · ${ROOM_NAMES[room]}` : room));
+  // Rows are days, columns are hours; each cell says whether the room is free then.
+  // Full labels, swapped for short ones on narrow screens so the whole week fits.
+  const SHORT = { M: 'Pzt', T: 'Sal', W: 'Çar', Th: 'Per', F: 'Cum', St: 'Cmt' };
+  const label = (tag, long, short, scope) => {
+    const c = Object.assign(el(tag), { scope });
+    c.append(el('span', long, 'long'), el('span', short, 'short'));
+    return c;
+  };
+  const head = el('tr');
+  head.append(el('td'), ...SLOTS.map(s => label('th', `${pad(8 + s)}:00`, pad(8 + s), 'col')));
+  const body = el('tbody');
+  for (const [d, name] of Object.entries(DAYS)) {
+    const tr = el('tr');
+    tr.append(label('th', name, SHORT[d], 'row'));
+    for (const s of SLOTS) {
+      const free = !busy[room].includes(d + s);
+      const td = el('td', null, free ? 'free' : 'busy');
+      td.append(el('i'), el('span', free ? 'boş' : 'dolu', 'visually-hidden')); // color alone on screen; text for screen readers
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  const thead = el('thead');
+  thead.append(head);
+  const table = el('table', null, 'week');
+  table.append(thead, body);
+  const wrap = el('div', null, 'week-card');
+  const key = el('p', null, 'key');
+  for (const [cls, text] of [['free', 'Boş'], ['busy', 'Dolu']]) {
+    const item = el('span', null, cls);
+    item.append(el('i'), text);
+    key.append(item);
+  }
+  // One small button opens a menu: copy the table as an image, or save it as a PNG file.
+  const actions = el('div', null, 'actions');
+  const ICONS = {
+    chevron: '<path d="M6 9l6 6 6-6"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  };
+  // Icon before the text; the dropdown trigger gets its chevron after the text, like the selects.
+  const iconButton = (text, icon, after = false) => {
+    const b = Object.assign(el('button'), { type: 'button' });
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
+    b[after ? 'prepend' : 'append'](el('span', text));
+    return b;
+  };
+  const trigger = iconButton('Kaydet', 'chevron', true);
+  const menu = Object.assign(el('div', null, 'menu'), { id: 'image-menu' });
+  menu.setAttribute('popover', '');
+  trigger.setAttribute('popovertarget', 'image-menu');
+  const copyBtn = iconButton('Kopyala', 'copy');
+  const saveBtn = iconButton('İndir', 'download');
+  const triggerText = trigger.querySelector('span');
+  const flash = text => { triggerText.textContent = text; setTimeout(() => triggerText.textContent = 'Kaydet', 1500); };
+  copyBtn.addEventListener('click', async () => {
+    menu.hidePopover();
+    // The promise goes straight into ClipboardItem so Safari still counts the click as the user gesture.
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': weekPng(room, busy[room]) })]);
+      flash('Kopyalandı');
+    } catch {
+      flash('Kopyalanamadı');
+    }
+  });
+  saveBtn.addEventListener('click', async () => {
+    menu.hidePopover();
+    const a = Object.assign(el('a'), {
+      href: URL.createObjectURL(await weekPng(room, busy[room])),
+      download: `${room} ${form.elements.term.value.replace('/', '-')}.png`,
+    });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  menu.append(copyBtn, saveBtn);
+  actions.append(trigger, menu);
+  const row = el('div', null, 'key-row');
+  row.append(actions, key);
+  wrap.append(table, row);
+  out.append(h2, wrap);
+}
+
+// Resolve a CSS color (custom properties, light-dark()) to what the page currently shows.
+function cssColor(value) {
+  const probe = el('i');
+  probe.style.color = value;
+  document.body.append(probe);
+  const c = getComputedStyle(probe).color;
+  probe.remove();
+  return c;
+}
+
+// Draw the weekly table on a canvas (same layout and colors as on screen) and return it as a PNG blob.
+async function weekPng(room, busyList) {
+  await document.fonts.ready;
+  const days = Object.entries(DAYS);
+  const S = 2, pad0 = 32, labelW = 120, cellW = 56, cellH = 44, gap = 8, top = 120, font = "'Noto Sans', system-ui, sans-serif";
+  const w = pad0 * 2 + labelW + SLOTS.length * (cellW + gap) - gap;
+  const h = top + days.length * (cellH + gap) - gap + 64;
+  const canvas = Object.assign(document.createElement('canvas'), { width: w * S, height: h * S });
+  const ctx = canvas.getContext('2d');
+  ctx.scale(S, S);
+  const [bg, ink, muted, free, busyC] = ['var(--surface)', 'var(--ink)', 'var(--muted)', 'var(--free)', 'var(--chip)'].map(cssColor);
+  const box = (x, y, bw, bh, color, r = 8) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, r); ctx.fill(); };
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = ink;
+  ctx.font = `800 26px ${font}`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(ROOM_NAMES[room] ? `${room} · ${ROOM_NAMES[room]}` : room, pad0, pad0 + 26);
+  ctx.fillStyle = muted;
+  ctx.font = `700 14px ${font}`;
+  ctx.fillText(`${form.elements.term.value} · haftalık program`, pad0, pad0 + 50);
+  ctx.textAlign = 'center';
+  ctx.font = `800 13px ${font}`;
+  SLOTS.forEach((s, i) => ctx.fillText(`${pad(8 + s)}:00`, pad0 + labelW + i * (cellW + gap) + cellW / 2, top - 12));
+  days.forEach(([d, name], r) => {
+    const y = top + r * (cellH + gap);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = muted;
+    ctx.font = `800 15px ${font}`;
+    ctx.fillText(name, pad0, y + cellH / 2);
+    SLOTS.forEach((s, i) => box(pad0 + labelW + i * (cellW + gap), y, cellW, cellH, busyList.includes(d + s) ? busyC : free));
+  });
+  // legend, bottom right
+  ctx.font = `700 13px ${font}`;
+  ctx.textAlign = 'left';
+  let x = w - pad0;
+  for (const [text, color] of [['Dolu', busyC], ['Boş', free]]) {
+    x -= ctx.measureText(text).width;
+    ctx.fillStyle = muted;
+    ctx.fillText(text, x, h - 32);
+    x -= 22;
+    box(x, h - 32 - 8, 16, 16, color, 4);
+    if (color === busyC) { ctx.strokeStyle = cssColor('var(--deco)'); ctx.stroke(); }
+    x -= 20;
+  }
+  return new Promise(res => canvas.toBlob(res, 'image/png'));
+}
+
+// Building menu (grouped by campus) and the room buttons of the chosen building, for the current term.
+const bldSelect = document.getElementById('bld'), roomPills = document.getElementById('roomPills');
+const termRooms = () => Map.groupBy(Object.keys(DATA[form.elements.term.value]).sort(collator.compare), building);
+function fillRoomPills(pick) {
+  roomPills.querySelectorAll('label').forEach(l => l.remove());
+  for (const r of termRooms().get(bldSelect.value) ?? []) {
+    const input = Object.assign(el('input', null, 'visually-hidden'), { type: 'radio', name: 'room', value: r, checked: r === pick });
+    const label = el('label');
+    label.append(input, el('span', ROOM_NAMES[r] ? `${r} · ${ROOM_NAMES[r]}` : r));
+    roomPills.append(label);
+  }
+}
+function fillBuildings(pick) {
+  const groups = termRooms();
+  const byCampus = Map.groupBy([...groups.keys()].sort(collator.compare), b => b === OTHER ? OTHER : BUILDINGS[b][1]);
+  bldSelect.replaceChildren(...['Güney', 'Kuzey', 'Hisar', 'Uçaksavar', 'Kandilli', 'Kilyos', OTHER]
+    .filter(c => byCampus.has(c))
+    .map(c => {
+      const og = Object.assign(document.createElement('optgroup'), { label: c === OTHER ? OTHER : `${c} Kampüs` });
+      og.append(...byCampus.get(c).map(b => new Option(b === OTHER ? 'Diğer derslikler' : `${b} · ${BUILDINGS[b][0]}`, b)));
+      return og;
+    }));
+  if (pick && groups.has(building(pick))) bldSelect.value = building(pick);
+  fillRoomPills(pick);
+}
+let lastRoom = params.get('room'); // kept across terms, so a term without that room doesn't forget it
+fillBuildings(lastRoom);
+render();
+// Searches render in place; the URL is updated so the search can be shared or bookmarked.
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  history.replaceState(null, '', '?' + new URLSearchParams(new FormData(form)));
+  render();
+});
+// Switching mode swaps the inputs right away; the search runs on submit.
+for (const r of form.elements.mode) r.addEventListener('change', render);
+// Term pills act as buttons: switching term shows it right away.
+for (const r of form.elements.term) r.addEventListener('change', () => {
+  fillBuildings(lastRoom);
+  form.requestSubmit();
+});
+// Picking a building lists its rooms; picking a room shows its free hours right away.
+bldSelect.addEventListener('change', () => { fillRoomPills(); form.requestSubmit(); });
+roomPills.addEventListener('change', e => { lastRoom = e.target.value; form.requestSubmit(); });
+
+const themeBtn = document.querySelector('.theme'), root = document.documentElement;
+const syncTheme = () => themeBtn.setAttribute('aria-pressed', root.classList.contains('dark'));
+themeBtn.addEventListener('click', () => {
+  const next = root.classList.toggle('dark') ? 'dark' : 'light';
+  root.style.colorScheme = next;
+  localStorage.setItem('theme', next);
+  syncTheme();
+});
+syncTheme();
+</script>
+</body>
+</html>
