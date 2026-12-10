@@ -201,7 +201,14 @@
     font: inherit; font-weight: 800; min-height: 48px; border-radius: 999px; border: 0;
     padding: 0 1.25rem; background: var(--chip); color: var(--ink);
   }
-  .lessons li { width: 100%; border-radius: .7rem; padding: .4rem .8rem; }
+  .grid:has(> .lessons) {
+    grid-template-columns: repeat(auto-fit, min(100%, 26rem));
+    justify-content: center;
+  }
+  .lessons li {
+    width: 100%; border-radius: .7rem; padding: .4rem .6rem;
+    white-space: nowrap; overflow-x: auto;
+  }
   .lessons li:hover { transform: none; }
   .lessons li small { color: var(--muted); }
   .picks { grid-column: 1 / -1; } /* one card alone would sit in a single narrow grid column */
@@ -211,6 +218,20 @@
   .picks li:hover { transform: none; background: var(--ink); color: var(--on-ink); }
   .picks button { font: inherit; width: 100%; text-align: left; padding: .5rem .8rem; border: 0; background: none; color: inherit; cursor: pointer; }
   h2 strong.name { font-size: clamp(1.4rem, 5vw, 2.2rem); }
+  h2:has(+ .teacher-office) { margin-bottom: .75rem; }
+  .teacher-office {
+    display: flex; align-items: center; gap: .625rem;
+    min-height: 30px; max-width: 28rem; width: fit-content; margin: 0 auto 1.5rem; padding: .4rem 1rem;
+    border-radius: 15px; background: var(--ink); color: var(--on-ink); font-size: .75rem; font-weight: 600;
+    line-height: 1.25;
+  }
+  .office-label { font-size: .625rem; letter-spacing: .12em; opacity: .8; }
+  .office-value {
+    min-width: 0; overflow: hidden; border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    padding-inline-start: .625rem; text-align: start; overflow-wrap: anywhere;
+  }
+  .office-value strong { display: block; font-weight: inherit; animation: office-reveal .28s ease-out both; }
+  @keyframes office-reveal { from { translate: 0 101%; } }
   .sm { display: none; }
 
   @media (max-width: 40rem) {
@@ -238,6 +259,8 @@
     .row select { width: 100%; }
     .row button, .teacher-row button { grid-column: 1 / -1; width: 100%; margin-left: 0; }
     .teacher-row .field { flex-basis: 100%; }
+    .lessons { padding-inline: .5rem; }
+    .lessons li { font-size: clamp(.8rem, 3.4vw, .9rem); }
     .picks button { padding: .35rem .7rem; }
   }
 
@@ -470,12 +493,12 @@ const collator = new Intl.Collator('tr', { numeric: true });
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), text == null ? {} : { textContent: text }, cls ? { className: cls } : {});
 
 // Cards pop in one after another; browsers without sibling-index() get the index from here.
-function showCards(out, h2, cards) {
+function showCards(out, heading, cards) {
   const grid = el('div', null, 'grid');
   grid.append(...cards);
   if (!CSS.supports('animation-delay: calc(sibling-index() * 0.1s)'))
     cards.forEach((c, i) => c.style.setProperty('--sibling-index', i + 1));
-  out.append(h2, grid);
+  out.append(heading, grid);
 }
 const card = (title, items, sub) => {
   const h3 = el('h3', title);
@@ -500,14 +523,14 @@ function render() {
     out.append(el('p', `${term} için derslik ve ders saatleri henüz yayımlanmadı.`, 'none'));
     return;
   }
-  if (mode === 'teacher') renderTeacher(out, DATA[term].teach);
+  if (mode === 'teacher') renderTeacher(out, DATA[term].teach, DATA[term].offices);
   else (mode === 'room' ? renderRoom : renderTime)(out, busy);
 }
 
 // Case- and accent-insensitive, so "ozgur" finds ÖZGÜR.
 const fold = s => s.toLocaleUpperCase('tr').replace(/[ÇĞİÖŞÜ]/g, c => 'CGIOSU'['ÇĞİÖŞÜ'.indexOf(c)]);
 
-function renderTeacher(out, teach) {
+function renderTeacher(out, teach, offices) {
   const input = form.elements.teacher, typed = fold(input.value.trim());
   if (!typed) return;
   const names = Object.keys(teach);
@@ -545,14 +568,24 @@ function renderTeacher(out, teach) {
     if (!runs.length) return [];
     const c = card(dayName, runs.map(r => {
       const li = el('li');
-      li.append(el('strong', `${pad(8 + r.start)}:00–${pad(8 + r.end)}:50`), ` ${r.course} `, el('small', `· ${r.room || 'derslik belirtilmemiş'}`));
+      li.append(el('strong', `${pad(8 + r.start)}:00–${pad(8 + r.end)}:50`), ` · ${r.room || 'Belirsiz'} `, el('small', `· ${r.course}`));
       return li;
     }));
     c.classList.add('lessons');
     return [c];
   });
-  if (!cards.length) out.append(el('p', `${name} için bu dönem ders saati yok.`, 'none'));
-  else showCards(out, h2, cards);
+  if (!cards.length) {
+    out.append(el('p', `${name} için bu dönem ders saati yok.`, 'none'));
+    return;
+  }
+  showCards(out, h2, cards);
+  if (offices[name]) {
+    const office = el('p', null, 'teacher-office');
+    const value = el('span', null, 'office-value');
+    value.append(el('strong', offices[name]));
+    office.append(el('span', 'OFİS', 'office-label'), ' ', value);
+    h2.after(office);
+  }
 }
 
 function renderTime(out, busy) {

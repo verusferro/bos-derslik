@@ -1,9 +1,11 @@
-"""Build index.html from Boğaziçi course schedules.
-
-Usage: python3 build.py            reuse data.json (downloads only if it is missing)
-       python3 build.py --fetch    download the schedules again into data.json
-"""
-import html as H, json, os, re, sys, urllib.parse, urllib.request
+"""Build index.html from the cached Boğaziçi course schedule."""
+import argparse
+import html as H
+import json
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 TERMS = ['2026/2027-1', '2026/2027-2']
@@ -27,6 +29,33 @@ def splits(s, n):
 def norm(room):
     room = room.replace('TBA', '').strip().rstrip('.').replace(' (LAB)', '').upper()
     return None if room in ('', 'N/A', 'LAB') else room
+
+
+# Match the building codes used by the classroom picker; keep both source caches verbatim.
+OFFICE_CODES = {
+    'ETA-B': 'ET B', 'ETB': 'ET B', 'ET B': 'ET B',
+    'HKB': 'HB', 'HKC': 'HC', 'NATUK BIRKAN': 'NB', 'WASHBURN HALL': 'İB', 'IIBF': 'İB', 'IB': 'İB',
+    'PSB': 'SH', 'PSIKOLOJI-SOSYOLOJI BINASI': 'SH',
+    **{code: code for code in 'BM EF HB HC JF KB M NB SH TB'.split()},
+}
+
+
+def office_label(location):
+    def format_room(part):
+        part = ' '.join(part.split())
+        if sloane := re.fullmatch(r'(?:Office: Room )?(\d+), Second Floor, Sloane? Hall', part, re.I):
+            return f'SH {sloane[1]} (2. kat)'
+        room = re.sub(r'^(?:Kuzey|Güney) Kampüs(?:ü)?[\s,-]+', '', part)
+        room = re.sub(r'^Natuk Birkan Binası \(([^()]+)\)$', r'Natuk Birkan \1', room, flags=re.I)
+        room = re.sub(r'^Hisar Kampüs(?:ü)? B Blok \((HKB \d+)\)$', r'\1', room, flags=re.I)
+        if match := re.fullmatch(r'([^\d]+?)[ -]*(\d[\d A-Z-]*)', room):
+            building, number = match.groups()
+            if code := OFFICE_CODES.get(building.upper().replace('İ', 'I')):
+                number = re.sub(r'(?<=\d) (?=[A-Z]$)', '', number)
+                return code + ('' if code == 'ET B' else ' ') + number
+        return part
+
+    return ' / '.join(map(format_room, location.split('/')))
 
 
 def term_data(term):
@@ -79,16 +108,47 @@ def term_data(term):
             'depts': {d: sorted(t & teach.keys()) for d, t in sorted(depts.items()) if t & teach.keys()}}
 
 
-if '--fetch' in sys.argv or not os.path.exists('data.json'):
-    data = {t: term_data(t) for t in TERMS}
-    with open('data.json', 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False)
-else:
-    data = json.load(open('data.json', encoding='utf-8'))
-for t, v in data.items():
-    print(t, len(v['rooms']), 'rooms,', len(v['teach']), 'instructors')
-terms = '\n'.join(f'<label><input class="visually-hidden" type="radio" name="term" value="{t}"{" checked" * (i == 0)}><span>{t}</span></label>'
-                  for i, t in enumerate(TERMS))
-page = (open('template.html', encoding='utf-8').read().replace('__TERMS__', terms)
-        .replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
-open('index.html', 'w', encoding='utf-8').write(page)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fetch-schedule', '--fetch', action='store_true',
+                        help='refresh data.json from the public course schedule')
+    parser.add_argument('--fetch-offices', action='store_true',
+                        help='refresh offices.json from public faculty profiles (slow)')
+    args = parser.parse_args(argv)
+
+    cache = Path('data.json')
+    if args.fetch_schedule:
+        data = {t: term_data(t) for t in TERMS}
+        cache.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+    elif cache.is_file():
+        data = json.loads(cache.read_text(encoding='utf-8'))
+    else:
+        parser.error('data.json is missing; run with --fetch-schedule')
+
+    office_cache = Path('offices.json')
+    if args.fetch_offices:
+        from offices import fetch_offices, match_offices
+
+        instructors = set().union(*(term['teach'] for term in data.values()))
+        offices = match_offices(fetch_offices(), instructors)
+        office_cache.write_text(json.dumps(offices, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(len(offices), 'public office listings saved to offices.json')
+    else:
+        offices = json.loads(office_cache.read_text(encoding='utf-8')) if office_cache.is_file() else {}
+
+    directory_cache = Path('burehber_offices.json')
+    if directory_cache.is_file():
+        offices.update(json.loads(directory_cache.read_text(encoding='utf-8')))
+
+    for t, v in data.items():
+        v['offices'] = {name: office_label(offices[name]) for name in v['teach'] if name in offices}
+        print(t, len(v['rooms']), 'rooms,', len(v['teach']), 'instructors,', len(v['offices']), 'offices')
+    terms = '\n'.join(f'<label><input class="visually-hidden" type="radio" name="term" value="{t}"{" checked" * (i == 0)}><span>{t}</span></label>'
+                      for i, t in enumerate(TERMS))
+    page = (Path('template.html').read_text(encoding='utf-8').replace('__TERMS__', terms)
+            .replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')))
+    Path('index.html').write_text(page, encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()
